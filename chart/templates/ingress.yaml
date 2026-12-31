@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    app: {{ .Values.name }}
+    team: {{ .Values.team }}
+  annotations:
+    cert-manager.io/cluster-issuer: platform-ca
+    cert-manager.io/duration: 24h
+    cert-manager.io/renew-before: 8h
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - {{ .Values.name }}.localhost
+      secretName: {{ .Values.name }}-tls
+  rules:
+    - host: {{ .Values.name }}.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.name }}
+                port:
+                  name: http

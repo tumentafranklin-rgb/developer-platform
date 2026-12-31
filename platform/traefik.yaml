@@ -1,0 +1,15 @@
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    expose:
+      default: false
+  websecure:
+    nodePort: 30443
+providers:
+  kubernetesIngress:
+    publishedService:
+      enabled: false
+    ingressEndpoint:
+      ip: 127.0.0.1
