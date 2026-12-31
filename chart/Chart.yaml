@@ -1,0 +1,5 @@
+apiVersion: v2
+name: app
+description: Turns one short developer file into a running app
+type: application
+version: 0.1.0

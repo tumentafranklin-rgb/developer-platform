@@ -1,0 +1,58 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: team-apps
+  namespace: argocd
+spec:
+  description: Apps that developers add with one file
+  sourceRepos:
+    - https://github.com/tumentafranklin-rgb/developer-platform.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+    - server: https://kubernetes.default.svc
+      namespace: "!kube-*"
+    - server: https://kubernetes.default.svc
+      namespace: "!argocd"
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: team-apps
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/tumentafranklin-rgb/developer-platform.git
+        revision: main
+        requeueAfterSeconds: 60
+        files:
+          - path: apps/*.yaml
+  template:
+    metadata:
+      name: "{{ .name }}"
+      labels:
+        team: "{{ .team }}"
+    spec:
+      project: team-apps
+      source:
+        repoURL: https://github.com/tumentafranklin-rgb/developer-platform.git
+        targetRevision: main
+        path: chart
+        helm:
+          valueFiles:
+            - "/{{ .path.path }}/{{ .path.filename }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .team }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

@@ -1,0 +1,5 @@
+name: hello
+team: payments
+image: nginxinc/nginx-unprivileged:stable-alpine
+port: 8080
+replicas: 2
