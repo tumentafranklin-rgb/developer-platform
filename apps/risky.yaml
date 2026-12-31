@@ -1,0 +1,4 @@
+name: risky
+team: payments
+image: nginx:latest
+port: 8080
