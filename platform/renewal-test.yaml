@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: renewal-test
+  namespace: cert-manager
+spec:
+  secretName: renewal-test
+  dnsNames: ["renewal-test.localhost"]
+  duration: 1h
+  renewBefore: 58m
+  issuerRef:
+    kind: ClusterIssuer
+    name: platform-ca
