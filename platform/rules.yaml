@@ -1,0 +1,69 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: safe-apps
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  variables:
+    - name: spec
+      expression: "object.kind == 'Pod' ? object.spec : object.spec.template.spec"
+    - name: containers
+      expression: "variables.spec.containers + (has(variables.spec.initContainers) ? variables.spec.initContainers : [])"
+  validations:
+    - expression: >-
+        variables.containers.all(c, c.image.contains('@') ||
+        (c.image.matches(':[^/:]+$') && !c.image.endsWith(':latest')))
+      message: "Rule 1: the image needs a fixed version, not 'latest'."
+    - expression: >-
+        has(variables.spec.securityContext) &&
+        has(variables.spec.securityContext.runAsNonRoot) &&
+        variables.spec.securityContext.runAsNonRoot
+      message: "Rule 2: the app must not run as root (runAsNonRoot: true)."
+    - expression: >-
+        variables.containers.all(c, has(c.securityContext) &&
+        has(c.securityContext.allowPrivilegeEscalation) &&
+        !c.securityContext.allowPrivilegeEscalation &&
+        (!has(c.securityContext.privileged) || !c.securityContext.privileged) &&
+        (!has(c.securityContext.runAsNonRoot) || c.securityContext.runAsNonRoot))
+      message: "Rule 3: no privileged containers or extra privileges."
+    - expression: >-
+        variables.containers.all(c, has(c.resources) &&
+        has(c.resources.limits) && 'memory' in c.resources.limits)
+      message: "Rule 4: every container needs a memory limit."
+    - expression: >-
+        (!has(variables.spec.hostNetwork) || !variables.spec.hostNetwork) &&
+        (!has(variables.spec.hostPID) || !variables.spec.hostPID) &&
+        (!has(variables.spec.hostIPC) || !variables.spec.hostIPC) &&
+        (!has(variables.spec.volumes) || variables.spec.volumes.all(v, !has(v.hostPath)))
+      message: "Rule 5: no access to the host machine."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: safe-apps
+spec:
+  policyName: safe-apps
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - kube-public
+            - kube-node-lease
+            - local-path-storage
+            - argocd
+            - cert-manager
+            - traefik
