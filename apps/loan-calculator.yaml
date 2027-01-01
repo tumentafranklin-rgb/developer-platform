@@ -1,0 +1,4 @@
+name: loan-calculator
+team: lending
+image: ghcr.io/tumentafranklin-rgb/loan-calculator:1.0.0
+port: 8080
