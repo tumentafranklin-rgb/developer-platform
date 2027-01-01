@@ -1,0 +1,24 @@
+name: Publish loan-calculator
+on:
+  push:
+    tags: ["loan-calculator-v*"]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test
+        run: cd src/loan-calculator && python3 -m unittest -v
+      - name: Build and push
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/loan-calculator:${GITHUB_REF_NAME#loan-calculator-v}"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            -t "$image" src/loan-calculator
+          docker push "$image"
