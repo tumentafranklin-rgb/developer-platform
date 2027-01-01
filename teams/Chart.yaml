@@ -1,0 +1,5 @@
+apiVersion: v2
+name: teams
+description: Gives each team a namespace, a limit and a private network
+type: application
+version: 0.1.0
