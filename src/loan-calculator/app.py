@@ -4,7 +4,10 @@ import math
 import signal
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+
+PAGE = Path(__file__).with_name("page.html").read_bytes()
 
 
 def monthly_payment(amount, rate, months):
@@ -24,7 +27,7 @@ def monthly_payment(amount, rate, months):
 def respond(path):
     url = urlsplit(path)
     if url.path == "/":
-        return 200, {"app": "loan-calculator", "try": "/payment?amount=20000&rate=6&months=60"}
+        return 200, PAGE
     if url.path != "/payment":
         return 404, {"error": "not found"}
     query = parse_qs(url.query)
@@ -43,9 +46,10 @@ def respond(path):
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         status, body = respond(self.path)
-        data = json.dumps(body).encode()
+        is_page = isinstance(body, bytes)
+        data = body if is_page else json.dumps(body).encode()
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", "text/html; charset=utf-8" if is_page else "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
