@@ -12,6 +12,15 @@ team: lending
 image: hashicorp/http-echo:1.0.0
 port: 5678
 ```
+## From code to running app
+
+`src/loan-calculator/` is a small Python app that I wrote to test the full path:
+
+1. Each pull request runs its tests, builds the image and calls the app in a locked-down container.
+2. Pushing a tag such as `loan-calculator-v1.0.0` publishes the image to GitHub's registry.
+3. `apps/loan-calculator.yaml` tells the platform to run that version.
+
+To release a new version, push a new tag, then change the version in that file.
 
 They push the file to `apps/`, and the platform does the rest. In my test, this app was running about 10 seconds after the push. Argo CD checks for new files about once a minute, so it can take longer.
 
