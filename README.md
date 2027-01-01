@@ -56,6 +56,13 @@ I also pushed an app that used `nginx:latest`. Argo CD could not sync it, and th
 - **Deleted a deployment by hand:** Argo CD put it back.
 - **Called an app over HTTPS:** it worked when the client trusted the platform's certificate authority, and failed when it did not.
 
+## Checks on every change
+
+GitHub Actions checks every app file, starts a temporary cluster and runs the safety rule tests on each pull request.
+
+It also checks that an app cannot use a reserved team name. The safety rules skip the platform's own namespaces, so a file with `team: traefik` could have avoided them. The template and Argo CD now both refuse those names.
+
+
 ## A problem I fixed
 
 HTTPS did not work at first, even though the certificates were ready. Traefik had never been installed, because the download returned a 403 error and my command was hiding it. I installed the same version from Traefik's other official address, and stopped filtering the install output.
