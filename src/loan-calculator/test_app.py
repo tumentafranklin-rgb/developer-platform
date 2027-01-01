@@ -5,7 +5,9 @@ from app import respond
 
 class LoanTests(unittest.TestCase):
     def test_home_page_works(self):
-        self.assertEqual(respond("/")[0], 200)
+        status, page = respond("/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"<h1>Loan Calculator</h1>", page)
 
     def test_payment(self):
         self.assertEqual(respond("/payment?amount=20000&rate=6&months=60"),
