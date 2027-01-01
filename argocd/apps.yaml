@@ -14,6 +14,12 @@ spec:
       namespace: "!kube-*"
     - server: https://kubernetes.default.svc
       namespace: "!argocd"
+    - server: https://kubernetes.default.svc
+      namespace: "!cert-manager"
+    - server: https://kubernetes.default.svc
+      namespace: "!traefik"
+    - server: https://kubernetes.default.svc
+      namespace: "!local-path-storage"
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace

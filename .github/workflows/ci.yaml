@@ -1,0 +1,58 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check every app file
+        run: |
+          for f in apps/*.yaml; do
+            echo "Checking $f"
+            helm lint chart -f "$f"
+            helm template probe chart -f "$f" > /dev/null
+          done
+
+      - name: App names must be unique
+        run: |
+          dupes=$(grep -h '^name:' apps/*.yaml | sort | uniq -d)
+          if [ -n "$dupes" ]; then echo "Duplicate: $dupes"; exit 1; fi
+
+      - name: Reserved team names must be refused
+        run: |
+          for team in traefik cert-manager argocd kube-system; do
+            if helm template probe chart -f apps/hello.yaml --set team="$team" > /dev/null 2>&1; then
+              echo "$team was accepted"; exit 1
+            fi
+          done
+
+      - name: Start a cluster with the rules
+        run: |
+          kind create cluster --config cluster.yaml --wait 2m
+          kubectl apply -f platform/rules.yaml
+
+      - name: Test the rules
+        run: |
+          # New rules take a few seconds to become active
+          for i in {1..10}; do
+            if bash tests/rules.sh; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+
+      - name: Try every app against the rules
+        run: |
+          for f in apps/*.yaml; do
+            helm template probe chart -f "$f" -s templates/deployment.yaml |
+              kubectl -n default apply --dry-run=server -f -
+          done
