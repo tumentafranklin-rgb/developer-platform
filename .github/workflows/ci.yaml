@@ -15,6 +15,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Test the loan calculator
+        run: |
+          (cd src/loan-calculator && python3 -m unittest -v)
+          docker build -t loan-calculator:ci src/loan-calculator
+          docker run -d --name loan --read-only --cap-drop ALL \
+            --security-opt no-new-privileges -p 8080:8080 loan-calculator:ci
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors \
+            "http://localhost:8080/payment?amount=20000&rate=6&months=60"
+
       - name: Check every app file
         run: |
           for f in apps/*.yaml; do
