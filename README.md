@@ -13,11 +13,15 @@ This is a personal project. The teams and apps are made up, and it runs on a loc
 ```yaml
 name: loan-calculator
 team: lending
-image: ghcr.io/tumentafranklin-rgb/loan-calculator:1.0.0
+image: ghcr.io/tumentafranklin-rgb/loan-calculator:1.1.0
 port: 8080
 ```
 
 They add the file to `apps/` in a pull request. Once it is merged, the platform does the rest. Argo CD checks for new files about once a minute.
+
+The result, running on the platform over HTTPS:
+
+<img src="docs/loan-calculator.png" alt="Loan calculator page showing a monthly payment of $386.66" width="400">
 
 ## How it works
 
