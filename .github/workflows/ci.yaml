@@ -65,3 +65,14 @@ jobs:
             helm template probe chart -f "$f" -s templates/deployment.yaml |
               kubectl -n default apply --dry-run=server -f -
           done
+
+      - name: Every app must belong to a listed team
+        run: |
+          helm lint teams
+          for f in apps/*.yaml; do
+            team=$(sed -n 's/^team: *//p' "$f")
+            grep -qx "  - $team" teams/values.yaml || { echo "$f: add $team to teams/values.yaml"; exit 1; }
+          done
+
+      - name: Test team isolation
+        run: bash tests/isolation.sh

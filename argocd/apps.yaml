@@ -62,3 +62,23 @@ spec:
           selfHeal: true
         syncOptions:
           - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-teams
+  namespace: argocd
+spec:
+  project: team-apps
+  source:
+    repoURL: https://github.com/tumentafranklin-rgb/developer-platform.git
+    targetRevision: main
+    path: teams
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      # Removing a team from the list does not delete its apps
+      prune: false
+      selfHeal: true
