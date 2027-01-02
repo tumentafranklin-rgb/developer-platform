@@ -1,5 +1,3 @@
-cd ~/developer-platform && { git switch readme-team-isolation 2>/dev/null || git switch -c readme-team-isolation; }
-cat > README.md <<'EOF'
 # Developer Platform
 
 [![CI](https://github.com/tumentafranklin-rgb/developer-platform/actions/workflows/ci.yaml/badge.svg)](https://github.com/tumentafranklin-rgb/developer-platform/actions/workflows/ci.yaml)
@@ -145,5 +143,3 @@ To remove everything: `kind delete cluster --name platform`
 - `up.sh` installs the platform tools and safety rules. Argo CD manages only the apps and the team settings.
 - The safety rules do not check where an image comes from or scan it.
 - The network policy covers incoming traffic only. Apps can still call out to the internet.
-EOF
-git diff --stat
